@@ -52,7 +52,7 @@ const transactions = [
 
 function App() {
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/health")
+    fetch("https://fintrack-ai-jyoo.onrender.com/health")
       .then((response) => response.json())
       .then((data) => {
         console.log("Backend connected:", data);
@@ -62,7 +62,7 @@ function App() {
       });
   }, []);
   useEffect(() => {
-  fetch("http://127.0.0.1:8000/transactions")
+  fetch("https://fintrack-ai-jyoo.onrender.com/transactions")
     .then((response) => response.json())
     .then((data) => {
       setTransactionList(data);
@@ -178,7 +178,7 @@ const [goalForm, setGoalForm] = useState({
 });
 
 useEffect(() => {
-  fetch("http://127.0.0.1:8000/savings-goals")
+  fetch("https://fintrack-ai-jyoo.onrender.com/savings-goals")
     .then((response) => response.json())
     .then((data) => {
       const formattedGoals = data.map((goal) => ({
@@ -225,8 +225,8 @@ const handleAddTransaction = async () => {
 
     const response = await fetch(
       isEditing
-        ? `http://127.0.0.1:8000/transactions/${editingTransactionId}`
-        : "http://127.0.0.1:8000/transactions",
+        ? `https://fintrack-ai-jyoo.onrender.com/transactions/${editingTransactionId}`
+        : "https://fintrack-ai-jyoo.onrender.com/transactions",
       {
         method: isEditing ? "PUT" : "POST",
         headers: {
@@ -294,7 +294,7 @@ const handleEditTransaction = (transaction) => {
 };
 const handleDeleteTransaction = async (id) => {
   try {
-    const response = await fetch(`http://127.0.0.1:8000/transactions/${id}`, {
+    const response = await fetch(`https://fintrack-ai-jyoo.onrender.com/transactions/${id}`, {
       method: "DELETE",
     });
 
@@ -328,7 +328,7 @@ const handleAddGoal = async () => {
 
   try {
     // Send savings goal to FastAPI backend
-    const response = await fetch("http://127.0.0.1:8000/savings-goals", {
+    const response = await fetch("https://fintrack-ai-jyoo.onrender.com/savings-goals", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -395,7 +395,7 @@ const handleUpdateGoal = async () => {
 
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/savings-goals/${editingGoalId}`,
+      `https://fintrack-ai-jyoo.onrender.com/savings-goals/${editingGoalId}`,
       {
         method: "PUT",
         headers: {
@@ -449,7 +449,7 @@ const handleUpdateGoal = async () => {
 const handleDeleteGoal = async (id) => {
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/savings-goals/${id}`,
+      `https://fintrack-ai-jyoo.onrender.com/savings-goals/${id}`,
       {
         method: "DELETE",
       }
