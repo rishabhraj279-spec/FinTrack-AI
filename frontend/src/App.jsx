@@ -34,14 +34,7 @@ import {
   
 import "./App.css";
 
-const chartData = [
-  { month: "Jul", income: 32000, expenses: 18000 },
-  { month: "Aug", income: 38000, expenses: 22000 },
-  { month: "Sep", income: 35000, expenses: 19000 },
-  { month: "Oct", income: 42000, expenses: 25000 },
-  { month: "Nov", income: 39000, expenses: 21000 },
-  { month: "Dec", income: 48000, expenses: 26000 },
-];
+
 
 const transactions = [
   { name: "Salary", category: "Income", date: "Today", amount: 45000, type: "income" },
@@ -51,6 +44,9 @@ const transactions = [
 ];
 
 function App() {
+  const [showSearch, setShowSearch] = useState(false);
+const [showNotifications, setShowNotifications] = useState(false);
+const [searchTerm, setSearchTerm] = useState("");
   useEffect(() => {
     fetch("https://fintrack-ai-jyeo.onrender.com/health")
       .then((response) => response.json())
@@ -86,6 +82,61 @@ useEffect(() => {
   localStorage.setItem("fintrack-currency", currency);
 }, [currency]);
   const [transactionList, setTransactionList] = useState([]);
+
+const chartData = (() => {
+  const today = new Date();
+  const months = [];
+
+  // Prepare the last 6 months
+  for (let i = 5; i >= 0; i--) {
+    const date = new Date(
+      today.getFullYear(),
+      today.getMonth() - i,
+      1
+    );
+
+    const key = `${date.getFullYear()}-${String(
+      date.getMonth() + 1
+    ).padStart(2, "0")}`;
+
+    months.push({
+      key,
+      month: date.toLocaleString("en-US", {
+        month: "short"
+      }),
+      income: 0,
+      expenses: 0
+    });
+  }
+
+  // Calculate totals from actual transactions
+  transactionList.forEach((transaction) => {
+    if (!transaction.date || !transaction.amount) return;
+
+    const date = new Date(`${transaction.date}T00:00:00`);
+
+    if (Number.isNaN(date.getTime())) return;
+
+    const key = `${date.getFullYear()}-${String(
+      date.getMonth() + 1
+    ).padStart(2, "0")}`;
+
+    const monthData = months.find((m) => m.key === key);
+
+    if (!monthData) return;
+
+    const amount = Number(transaction.amount);
+
+    if (transaction.type === "income") {
+      monthData.income += amount;
+    } else if (transaction.type === "expense") {
+      monthData.expenses += amount;
+    }
+  });
+
+  return months;
+})();
+
   const transactionsList = transactionList;
   const totalIncome = transactionList
   .filter((item) => item.type === "income")
@@ -560,10 +611,54 @@ const handleEditGoal = (goal) => {
           </div>
 
           <div className="topbar-actions">
-            <button className="search-button"><Search size={19} /></button>
-            <button className="notification-button"><Bell size={19} /></button>
+            <button
+  className="search-button"
+  onClick={() => {
+    setShowSearch(!showSearch);
+    setShowNotifications(false);
+  }}
+>
+  <Search size={19} />
+</button>
+
+<button
+  className="notification-button"
+  onClick={() => {
+    setShowNotifications(!showNotifications);
+    setShowSearch(false);
+  }}
+>
+  <Bell size={19} />
+</button>
             <div className="avatar top-avatar">RR</div>
           </div>
+        {showSearch && (
+  <div className="search-panel">
+    <input
+      type="text"
+      placeholder="Search transactions..."
+      value={searchTerm}
+      onChange={(e) => setSearchTerm(e.target.value)}
+      autoFocus
+    />
+    <button onClick={() => {
+      setShowSearch(false);
+      setSearchTerm("");
+    }}>
+      Close
+    </button>
+  </div>
+)}
+
+{showNotifications && (
+  <div className="notification-panel">
+    <h3>Notifications</h3>
+    <p>You are all caught up!</p>
+    <button onClick={() => setShowNotifications(false)}>
+      Close
+    </button>
+  </div>
+)}
         </header>
 
         {activePage === "Dashboard" && (
