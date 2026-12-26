@@ -76,7 +76,9 @@ app.add_middleware(
    allow_origins=[
     "http://localhost:5173",
     "https://fintrack-ai-pink.vercel.app",
-    "https://fintrack-ai-pink-git-main-rishabhraj279-spec.vercel.app"
+    "https://fintrack-ai-pink-git-main-rishabhraj279-spec.vercel.app",
+    "https://localhost",
+    "capacitor://localhost"
 ],
     allow_credentials=True,
     allow_methods=["*"],
